@@ -11,7 +11,7 @@ pub fn secretEntrance(partTwo: bool) void {
     defer inputs_file.close();
 
     var instruction_buffer: [16]u8 = undefined;
-    var reader: std.fs.File.Reader = inputs_file.reader(&instruction_buffer);
+    var reader = inputs_file.reader(&instruction_buffer);
 
     var password: i32 = 0;
     var dial: i32 = dial_start;
@@ -48,7 +48,47 @@ pub fn secretEntrance(partTwo: bool) void {
     std.debug.print("\nPassword is {d}", .{password});
 }
 
+
+pub fn giftShop(partTwo: bool) void {
+ 	const inputs_file =  std.fs.cwd().openFile("../inputs/02.txt", .{ .mode = .read_only })
+        catch {std.log.err("Could not open inputs for day two.", .{}); return; };
+    defer inputs_file.close();
+
+    var id_range_buffer: [128]u8 = undefined;
+    var reader = inputs_file.reader(&id_range_buffer);
+
+    while(true) {
+        var id_range: []const u8 = reader.interface.takeDelimiterExclusive(',') catch  |err| {
+            if (err != error.EndOfStream) { std.log.err("Encountered error {}", .{err}); }
+            break;
+        };
+        id_range = std.mem.trimEnd(u8, id_range, &std.ascii.whitespace);
+
+        const dash_position = std.mem.indexOfScalar(u8, id_range, '-') orelse id_range.len - 1;
+        const id_to_int = fn (id: []const u8) ?u64 {
+            return std.fmt.parseInt(u64, id_range[0..dash_position], 10)
+                catch |err| {
+                    std.log.err("Got error {}", .{err});
+                    return null;
+                }
+        };
+
+        const start_id = id_to_int(id_range[0..dash_position]) orelse return;
+        const end_id = id_to_int(id_range[dash_position+1..]) orelse return;
+
+        for (start_id..end_id) |id|{
+        }
+
+        std.debug.print("Checking range {d} to {d}\n", .{start_id, end_id});
+    }
+
+    std.debug.print("part {}", .{partTwo});
+
+}
+
+
 const SolutionFunction = *const fn(bool) void;
-pub const SOLUTIONS: [1]SolutionFunction = .{
+pub const SOLUTIONS: [2]SolutionFunction = .{
     secretEntrance,
+    giftShop
 };
